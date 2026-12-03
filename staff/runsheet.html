@@ -146,7 +146,10 @@ h2.side-title{font-family:var(--serif-display);font-weight:500;font-size:1.15rem
 </div>
 <div class="field">
 <label for="loginPassword">Password</label>
-<input type="password" id="loginPassword" required autocomplete="current-password">
+<div style="position:relative">
+<input type="password" id="loginPassword" required autocomplete="current-password" style="padding-right:4.8rem">
+<button type="button" id="showPwBtn" aria-controls="loginPassword" aria-pressed="false" style="position:absolute;right:.35rem;top:50%;transform:translateY(-50%);background:none;border:0;padding:.45rem .6rem;color:var(--cream-dim);font:inherit;font-size:.85rem;text-decoration:underline;cursor:pointer">Show</button>
+</div>
 </div>
 <button type="submit" class="btn" id="loginBtn" style="width:100%">Sign In</button>
 <div class="login-error" id="loginError"></div>
@@ -747,6 +750,16 @@ btn.disabled=false;
 });
 
 // ---------- auth ----------
+// ---------- show or hide the password while typing ----------
+document.getElementById('showPwBtn').addEventListener('click',function(){
+var pw=document.getElementById('loginPassword');
+var show=pw.type==='password';
+pw.type=show?'text':'password';
+this.textContent=show?'Hide':'Show';
+this.setAttribute('aria-pressed',show?'true':'false');
+this.setAttribute('aria-label',show?'Hide password':'Show password');
+pw.focus();
+});
 // ---------- forgotten password: Firebase emails a link to choose a new one ----------
 document.getElementById('forgotBtn').addEventListener('click',function(){
 var email=document.getElementById('loginEmail').value.trim();
@@ -769,6 +782,7 @@ var pw=document.getElementById('loginPassword').value;
 var btn=document.getElementById('loginBtn');
 var err=document.getElementById('loginError');
 err.textContent=''; btn.disabled=true; btn.textContent='Signing in…';
+var pwField=document.getElementById('loginPassword'); pwField.type='password'; document.getElementById('showPwBtn').textContent='Show'; document.getElementById('showPwBtn').setAttribute('aria-pressed','false');
 auth.signInWithEmailAndPassword(email,pw).catch(function(e2){
 err.textContent = (e2.code==='auth/invalid-credential'||e2.code==='auth/wrong-password'||e2.code==='auth/user-not-found')
 ? 'Email or password not recognised — check with Sarah if you\'re not sure.'
