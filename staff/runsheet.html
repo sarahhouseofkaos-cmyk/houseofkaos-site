@@ -150,6 +150,8 @@ h2.side-title{font-family:var(--serif-display);font-weight:500;font-size:1.15rem
 </div>
 <button type="submit" class="btn" id="loginBtn" style="width:100%">Sign In</button>
 <div class="login-error" id="loginError"></div>
+<button type="button" id="forgotBtn" style="margin-top:1rem;background:none;border:0;padding:.4rem 0;color:var(--cream-dim);font:inherit;font-size:.9rem;text-decoration:underline;cursor:pointer">Forgotten your password?</button>
+<div id="forgotMsg" role="status" style="font-size:.85rem;margin-top:.4rem;min-height:1.2em;color:var(--cream-dim)"></div>
 </form>
 </div>
 </div>
@@ -745,6 +747,21 @@ btn.disabled=false;
 });
 
 // ---------- auth ----------
+// ---------- forgotten password: Firebase emails a link to choose a new one ----------
+document.getElementById('forgotBtn').addEventListener('click',function(){
+var email=document.getElementById('loginEmail').value.trim();
+var msg=document.getElementById('forgotMsg');
+if(!email){ msg.textContent='Type your email address above first, then press this again.'; document.getElementById('loginEmail').focus(); return; }
+var b=this; b.disabled=true;
+auth.sendPasswordResetEmail(email).then(function(){
+msg.textContent='If '+email+' has a staff account, a link to choose a new password is on its way. Check your junk folder too.';
+}).catch(function(e){
+msg.textContent = e.code==='auth/invalid-email' ? 'That email address doesn\'t look right.' :
+  e.code==='auth/user-not-found' ? 'If '+email+' has a staff account, a link to choose a new password is on its way. Check your junk folder too.' :
+  e.code==='auth/too-many-requests' ? 'Too many tries. Please wait a few minutes and try again.' : 'Could not send the email: '+e.message;
+}).finally(function(){ b.disabled=false; });
+});
+
 document.getElementById('loginForm').addEventListener('submit',function(e){
 e.preventDefault();
 var email=document.getElementById('loginEmail').value.trim();
